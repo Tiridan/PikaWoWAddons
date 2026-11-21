@@ -10,7 +10,7 @@
 
 [Что такое UnBot Custom и чем он отличается от обычного UnBot](docs/UnBotCustom/README.md) · [Полный справочник команд](docs/UnBotCustom/COMMANDS_RU.md)
 
-[Скачать UnBot Custom 6.44.10-public.1](downloads/UnBotCustom-6.44.10-public.1.zip) · [Исходники](AddOns/UnBotCustom/) · [Установка и перенос настроек](docs/UnBotCustom/INSTALL_RU.txt) · [Патчнота](docs/UnBotCustom/PATCH_NOTES_RU.txt)
+[Скачать UnBot Custom 6.44.11-public.1](downloads/UnBotCustom-6.44.11-public.1.zip) · [Исходники](AddOns/UnBotCustom/) · [Установка и перенос настроек](docs/UnBotCustom/INSTALL_RU.txt) · [Патчнота](docs/UnBotCustom/PATCH_NOTES_RU.txt)
 
 Перед включением UnBot Custom отключите обычный UnBot. Публичная версия содержит общую базу обычных ботов; личные привязки аккаунтов из неё исключены. Отдельный репозиторий [Tiridan/UnBotCustom](https://github.com/Tiridan/UnBotCustom) также доступен.
 
@@ -29,7 +29,7 @@
 
 | Аддон | Версия | Что делает | Скачать |
 | --- | --- | --- | --- |
-| UnBot Custom | 6.44.10-public.1 | Управление ботами и альтами: наборы экипировки и талантов, сбор групп и игровые помощники. | [ZIP](downloads/UnBotCustom-6.44.10-public.1.zip) |
+| UnBot Custom | 6.44.11-public.1 | Управление ботами и альтами: наборы экипировки и талантов, сбор групп и игровые помощники. | [ZIP](downloads/UnBotCustom-6.44.11-public.1.zip) |
 | AuctionMog | 1.2.1 | Добавляет галочку «Новый трансмог» в стандартное окно аукциона. | [ZIP](downloads/AuctionMog-1.2.1.zip) |
 | BagBin | 1.12.0 | Очистка сумок от дешёвых вещей с учётом цены полного стака. Команда /bagbin. | [ZIP](downloads/BagBin-1.12.0.zip) |
 | ChatTimestamps | 1.0.1 | Добавляет к сообщениям чата настраиваемое локальное время. | [ZIP](downloads/ChatTimestamps-1.0.1.zip) |
