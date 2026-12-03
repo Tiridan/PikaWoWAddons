@@ -32366,8 +32366,49 @@ function UnBotDalaranPortalFindCurrentMage()
 	return nil;
 end
 
-function UnBotDalaranPortalStart(destinationKey)
-	if (UnBotDalaranPortal.active) then
+-- Consent belongs to the exact current roster and destination, never to future calls.
+function UnBotDalaranPortal.RosterKey()
+	local members = {};
+	local raidCount = GetNumRaidMembers() or 0;
+	if (raidCount > 0) then
+		for i = 1, raidCount do members[#members + 1] = tostring(UnitGUID("raid"..i) or UnitName("raid"..i) or "?"); end
+	else
+		members[1] = tostring(UnitGUID("player") or UnitName("player") or "?");
+		for i = 1, (GetNumPartyMembers() or 0) do members[#members + 1] = tostring(UnitGUID("party"..i) or UnitName("party"..i) or "?"); end
+	end
+	table.sort(members);
+	return table.concat(members, "|");
+end
+
+function UnBotDalaranPortal.ConfirmRaid()
+	local state = UnBotDalaranPortal;
+	local pending = state.confirmation;
+	state.confirmation = nil;
+	if (not pending) then return; end
+	if (state.RosterKey() ~= pending.roster) then
+		UnBotSpecSummonMessage("Портал: состав группы изменился. Запросите портал заново.");
+		return;
+	end
+	UnBotDalaranPortalStart(pending.destinationKey, pending.roster);
+end
+
+StaticPopupDialogs["UNBOT_PORTAL_RAID_CONFIRM"] = {
+	text = "Для призыва мага нужно преобразовать вашу группу в рейд. Обратно в обычную группу этот состав преобразовать нельзя — потребуется пересобрать пати. В рейде мифик+ недоступен.\n\nПреобразовать группу и призвать мага?",
+	button1 = "Да, преобразовать",
+	button2 = NO,
+	OnAccept = function() UnBotDalaranPortal.ConfirmRaid(); end,
+	OnCancel = function()
+		UnBotDalaranPortal.confirmation = nil;
+		UnBotSpecSummonMessage("Призыв мага отменён.");
+	end,
+	timeout = 30,
+	whileDead = 0,
+	hideOnEscape = 1,
+	preferredIndex = 3,
+};
+
+function UnBotDalaranPortalStart(destinationKey, raidConsent)
+	if (UnBotDalaranPortal.active or UnBotDalaranPortal.confirmation) then
 		UnBotSpecSummonMessage("Портал: операция уже выполняется; повторный клик не нужен.");
 		return;
 	end
@@ -32415,7 +32456,7 @@ function UnBotDalaranPortalStart(destinationKey)
 		return;
 	end
 	local raidCount = GetNumRaidMembers() or 0;
-	if (raidCount >= 40 or (raidCount == 0 and (GetNumPartyMembers() or 0) >= 4)) then
+	if (raidCount >= 40) then
 		UnBotSpecSummonMessage("Портал в "..destination.label..": нет свободного места для мага; офлайн-резерв тоже занимает место.");
 		return;
 	end
@@ -32427,6 +32468,34 @@ function UnBotDalaranPortalStart(destinationKey)
 			"Портал в "..destination.label..": в реестре нет доступного мага. "
 			.."Проверьте /ubflag list или запустите полный скан."
 		);
+		return;
+	end
+
+	if (raidCount == 0 and (GetNumPartyMembers() or 0) >= 4) then
+		if (not IsPartyLeader or not IsPartyLeader()) then
+			UnBotSpecSummonMessage("Портал: для преобразования заполненной группы в рейд нужны права лидера.");
+			return;
+		end
+		local roster = UnBotDalaranPortal.RosterKey();
+		if (raidConsent ~= roster) then
+			UnBotDalaranPortal.confirmation = {destinationKey = destinationKey, roster = roster};
+			if (not StaticPopup_Show("UNBOT_PORTAL_RAID_CONFIRM")) then
+				UnBotDalaranPortal.confirmation = nil;
+				UnBotSpecSummonMessage("Портал: не удалось открыть подтверждение. Преобразование не запрошено.");
+			end
+			return;
+		end
+		UnBotDalaranPortal.active = true;
+		UnBotDalaranPortal.stage = "raid_convert";
+		UnBotDalaranPortal.mageName = nil;
+		UnBotDalaranPortal.castSentAt = nil;
+		UnBotDalaranPortal.convertRoster = roster;
+		UnBotDalaranPortal.deadline = GetTime() + 8;
+		UnBotDalaranPortal.nextTime = GetTime();
+		UnBotSpecSummonMessage("Портал: преобразуем группу в рейд. Ожидаю обновления состава перед призывом мага.");
+		if (not ConvertToRaid or not pcall(ConvertToRaid)) then
+			UnBotDalaranPortal.Stop("не удалось запросить преобразование в рейд. Маг не приглашён.");
+		end
 		return;
 	end
 
@@ -32456,6 +32525,7 @@ end
 
 function UnBotDalaranPortal.Stop(reason)
 	local state = UnBotDalaranPortal;
+	state.convertRoster = nil;
 	state.active = false;
 	state.stage = nil;
 	state.nextTime = 0;
@@ -32539,6 +32609,21 @@ UnBotDalaranPortalFrame:SetScript("OnUpdate", function(self)
 	local state = UnBotDalaranPortal;
 	local now = GetTime();
 	state.nextTime = now + 0.25;
+	if (state.stage == "raid_convert") then
+		if (UnitAffectingCombat("player") or UnitIsDeadOrGhost("player")) then
+			state.Stop("бой или смерть: призыв мага остановлен.");
+		elseif (state.RosterKey() ~= state.convertRoster) then
+			state.Stop("состав изменился после подтверждения. Запросите портал заново.");
+		elseif ((GetNumRaidMembers() or 0) > 0) then
+			state.active = false;
+			state.stage = nil;
+			state.convertRoster = nil;
+			UnBotDalaranPortalStart(state.destinationKey);
+		elseif (now >= state.deadline) then
+			state.Stop("сервер не подтвердил преобразование в рейд за 8 секунд. Маг не приглашён; проверьте состав.");
+		end
+		return;
+	end
 	if (not name or not UnBotSpecSummonIsInGroup(name)) then
 		state.Stop("маг покинул группу, операция остановлена.");
 		return;

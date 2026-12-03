@@ -1,14 +1,14 @@
 [
   {
     "name": "UnBotCustom",
-    "version": "6.44.11-public.1",
+    "version": "6.44.12-public.1",
     "author": "GPD; UnBot custom project",
     "description": "Управление ботами и альтами: наборы экипировки и талантов, сбор групп и игровые помощники.",
     "dependencies": "",
     "optional": "",
     "kind": "custom",
-    "archive": "downloads/UnBotCustom-6.44.11-public.1.zip",
-    "sha256": "befb963ece0db1c61c99d311da5a6710368084afbc8d36d88a6c3b0b654915f8",
+    "archive": "downloads/UnBotCustom-6.44.12-public.1.zip",
+    "sha256": "f9991cfe48fa43926e5593d0aa6ba3165ea804bfea9a6822e7672011b1cac7bd",
     "source": "AddOns/UnBotCustom",
     "documentation": "docs/UnBotCustom",
     "upstream": "https://github.com/Tiridan/UnBotCustom"
