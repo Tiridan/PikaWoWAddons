@@ -710,6 +710,7 @@ function UnBotAccountAlts.ProtectProfile(name, whoInfo, rawWho)
 		profile.rawWho = rawWho;
 	end
 	UnBotBotRegistry.bots[name] = profile;
+	if UnBotRegistryClassIndex and UnBotRegistryClassIndex.Track then UnBotRegistryClassIndex.Track(UnBotBotRegistry.bots, name, profile); end
 	UnBotSquadConfig.botRegistry = UnBotBotRegistry;
 	local storage = UnBotAccountAlts.EnsureStorage();
 	local linked, accountKey = UnBotAccountAlts.LinkedCharacter(name);
@@ -770,6 +771,7 @@ function UnBotAccountAlts.RefreshProfileFromUnit(name)
 		return nil, false;
 	end
 	profile.className = classNames[classFile] or profile.className;
+	if UnBotRegistryClassIndex and UnBotRegistryClassIndex.Track then UnBotRegistryClassIndex.Track(UnBotBotRegistry.bots, resolved, profile); end
 	profile.level = level or profile.level;
 	profile.classLocalized = localizedClass or profile.classLocalized;
 	profile.classFile = classFile or profile.classFile;
@@ -2980,6 +2982,7 @@ function V.OnSnapshot(job,ok,reason)
 	variant.referenceName=V.name; variant.lastObservedAt=record.observedAt;
 	local profile=UnBotBotRegistry.bots[V.name];
 	for _,field in ipairs({"className","specName","level","gearScore","feralRole","talentBuild"}) do if V.identity[field]~=nil then profile[field]=V.identity[field]; end end
+	if UnBotRegistryClassIndex and UnBotRegistryClassIndex.Track then UnBotRegistryClassIndex.Track(UnBotBotRegistry.bots, V.name, profile); end
 	profile.rawWho=V.rawWho; profile.specCheckedAt=time();
 	V.success=key==V.plan[V.index].key;
 	db.run.progress[V.plan[V.index].key]={state=V.success and "получен" or "другой спек",sourceName=V.name,actualKey=key,attempts=V.attempts};

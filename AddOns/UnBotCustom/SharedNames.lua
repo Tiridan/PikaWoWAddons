@@ -100,6 +100,7 @@ function N.Learn(name,className)
  end
  local profile=UnBotBotRegistry.bots[actual];className=N.Class(className);
  if className and (not profile.className or profile.className=="") then profile.className=className;end
+ if UnBotRegistryClassIndex and UnBotRegistryClassIndex.Track then UnBotRegistryClassIndex.Track(UnBotBotRegistry.bots, actual, profile); end
  local known=N.Class(profile.className);
  if known then profile.sharedNameOnly=nil;end
  N.bucket[name]=known or true;

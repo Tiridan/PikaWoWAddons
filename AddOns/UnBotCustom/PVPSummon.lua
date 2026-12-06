@@ -848,6 +848,7 @@ function UnBotPVPSummon.Reply(event, message, sender)
 		local profile = UnBotBotRegistry.bots[entry.name];
 		if (not profile) then UnBotPVPSummon.Fail(entry,"профиль удалён из реестра",false); return; end
 		profile.className, profile.specName, profile.level = who.className, who.specName, who.level;
+		if UnBotRegistryClassIndex and UnBotRegistryClassIndex.Track then UnBotRegistryClassIndex.Track(UnBotBotRegistry.bots, entry.name, profile); end
 		profile.rawWho, profile.talentBuild, profile.specCheckedAt = message, who.talentBuild, time();
 		if (who.feralRole) then profile.feralRole = who.feralRole; end
 		if (s.catalogOnly) then

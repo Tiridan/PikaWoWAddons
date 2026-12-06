@@ -2,6 +2,9 @@ UnBotKnownBots = UnBotKnownBots or {};
 UnBotSquadConfig = UnBotSquadConfig or {};
 UnBotBotRegistry = UnBotBotRegistry or {};
 
+-- Runtime-only index. SavedVariables continue to own the full profiles.
+UnBotRegistryClassIndex = {};
+
 function UnBotIsAccountAltProfile(name, profile)
 	return (
 		(profile and (profile.accountAlt or profile.protectedAccountCharacter))
@@ -51,6 +54,7 @@ local function UnBotRegistryMerge(target, source)
 				or (tonumber(profile.lastSeen) or 0) >= (tonumber(savedProfile.lastSeen) or 0)
 			) then
 				target.bots[name] = profile;
+				if UnBotRegistryClassIndex.Track then UnBotRegistryClassIndex.Track(target.bots, name, profile); end
 			end
 		end
 	end
@@ -163,6 +167,7 @@ function UnBotRegistryApplyBundledSeed(target)
 					updated = updated + 1;
 				end
 			end
+			if UnBotRegistryClassIndex.Track then UnBotRegistryClassIndex.Track(target.bots, name, savedProfile); end
 			UnBotKnownBots[name] = true;
 		end
 	end
@@ -309,6 +314,7 @@ local function UnBotRegistryAttachStorage()
 	for name in pairs(registry.bots) do
 		if (not UnBotIsValidBotName(name)) then
 			registry.bots[name] = nil;
+			if UnBotRegistryClassIndex.Track then UnBotRegistryClassIndex.Track(registry.bots, name, nil); end
 		end
 	end
 	for name in pairs(UnBotKnownBots) do
@@ -321,7 +327,10 @@ local function UnBotRegistryAttachStorage()
 	UnBotSquadConfig.knownBotsByContext = knownContexts;
 	UnBotSquadConfig.activeBotRegistryContext = currentKey;
 	UnBotSquadConfig.botRegistry = registry;
-	if (UnBotPublicRegistry) then UnBotPublicRegistry.Apply(registry); end
+	if (UnBotPublicRegistry) then
+		local added, classes = UnBotPublicRegistry.Apply(registry);
+		if added > 0 or classes > 0 then UnBotRegistryClassIndex.bots = nil; end
+	end
 	if (UnBotSharedNames) then UnBotSharedNames.Attach(); end
 	return UnBotRegistryProfileCount(registry), embeddedCount, standaloneCount;
 end
@@ -1047,15 +1056,48 @@ local function UnBotRegistryProfileMatches(profile, className, specAliases)
 	return false;
 end
 
+function UnBotRegistryClassIndex.Track(bots, name, profile)
+	local index = UnBotRegistryClassIndex;
+	if index.bots ~= bots then return; end
+	local previous = index.classByName[name];
+	local className = profile and UnBotSpecSummonNormalize(profile.className);
+	if previous == className then return; end
+	if previous then index.namesByClass[previous][name] = nil; end
+	if className then
+		local names = index.namesByClass[className] or {};
+		index.namesByClass[className] = names;
+		names[name] = true;
+	end
+	index.classByName[name] = className;
+end
+
+function UnBotRegistryClassIndex.Get(bots, className)
+	local index = UnBotRegistryClassIndex;
+	if index.bots ~= bots then
+		index.bots, index.classByName, index.namesByClass = bots, {}, {};
+		for name, profile in pairs(bots) do index.Track(bots, name, profile); end
+	end
+	return index.namesByClass[className] or {};
+end
+
 local function UnBotRegistryCandidates(className, specAliases, excluded, includeOtherSpecs)
-	UnBotRegistryAttachStorage();
+	local context = UnBotRegistryCurrentContext();
+	if UnBotSquadConfig.activeBotRegistryContext ~= context
+		or not UnBotSquadConfig.botRegistriesByContext
+		or UnBotSquadConfig.botRegistriesByContext[context] ~= UnBotBotRegistry
+		or UnBotSquadConfig.botRegistry ~= UnBotBotRegistry then
+		UnBotRegistryAttachStorage();
+	end
 	local candidates = {};
 	if (not UnBotRegistryMatchesCurrentContext(UnBotBotRegistry)) then
 		return candidates;
 	end
-	for name, profile in pairs(UnBotBotRegistry.bots or {}) do
+	local classKey = UnBotSpecSummonNormalize(className);
+	local bots = UnBotBotRegistry.bots or {};
+	for name in pairs(UnBotRegistryClassIndex.Get(bots, classKey)) do
+		local profile = bots[name];
 		if (
-			UnBotIsValidBotName(name)
+			profile and UnBotIsValidBotName(name)
 			and not UnBotIsAccountAltProfile(name, profile)
 			and not (excluded and excluded[name])
 			and not (
@@ -1063,7 +1105,6 @@ local function UnBotRegistryCandidates(className, specAliases, excluded, include
 				and UnBotMythicPlusBuffShouldExcludeRegistryName(name)
 			)
 			and not UnBotRegistryGetActiveFlag(profile)
-			and UnBotSpecSummonNormalize(profile.className) == UnBotSpecSummonNormalize(className)
 			and (includeOtherSpecs or UnBotRegistryProfileMatches(profile, className, specAliases))
 		) then
 			table.insert(candidates, name);
@@ -1075,7 +1116,7 @@ local function UnBotRegistryCandidates(className, specAliases, excluded, include
 		-- The ground-chest service learns this capability lazily from the bot's
 		-- `spells` response. Spell ID 1804 is stable; the displayed spell-list
 		-- index is not. Confirmed lockpickers must win over untested rogues.
-		if (UnBotSpecSummon.preferLockpick and UnBotSpecSummonNormalize(className) == "rogue") then
+		if (UnBotSpecSummon.preferLockpick and classKey == "rogue") then
 			local lockpickA = pa.lockpickSpellKnown == true and 2 or (pa.lockpickSpellKnown == false and 0 or 1);
 			local lockpickB = pb.lockpickSpellKnown == true and 2 or (pb.lockpickSpellKnown == false and 0 or 1);
 			if (lockpickA ~= lockpickB) then
@@ -2358,6 +2399,7 @@ function UnBotSpecSummonStoreRegistryWho(name, whoInfo, rawWho)
 		profile.specRebalanceInitAttempts = UnBotSpecSummon.initAttempts;
 	end
 	UnBotBotRegistry.bots[name] = profile;
+	UnBotRegistryClassIndex.Track(UnBotBotRegistry.bots, name, profile);
 	UnBotSquadConfig.botRegistry = UnBotBotRegistry;
 	UnBotRememberKnownBot(name);
 	if (not profile.accountAlt) then
@@ -12464,6 +12506,7 @@ local function UnBotBotScannerStoreProfile(name, whoInfo, rawWho)
 		profile.seenCount = (profile.seenCount or 0) + 1;
 		profile.lastScanHit = scanHit;
 	end
+	UnBotRegistryClassIndex.Track(bots, name, profile);
 	UnBotRememberKnownBot(name);
 	-- Reassert the link on every profile write in case another UnBot window
 	-- recreated its configuration table during the session.
@@ -13870,6 +13913,7 @@ function UnBotDKSpecBalanceStoreWho(name, whoInfo, rawWho)
 		profile.specRebalanceInitAttempts = UnBotDKSpecBalance.initAttempts or 0;
 	end
 	UnBotBotRegistry.bots[name] = profile;
+	UnBotRegistryClassIndex.Track(UnBotBotRegistry.bots, name, profile);
 	UnBotSquadConfig.botRegistry = UnBotBotRegistry;
 	UnBotRememberKnownBot(name);
 	UnBotDKSpecBalance.auditVerified = UnBotDKSpecBalance.auditVerified or {};
@@ -30923,6 +30967,7 @@ local function UnBotSquadSpecCheckStoreProfile(name, whoInfo, rawWho)
 	profile.specCheckedAt = time();
 	profile.seenCount = (profile.seenCount or 0) + 1;
 	UnBotBotRegistry.bots[name] = profile;
+	UnBotRegistryClassIndex.Track(UnBotBotRegistry.bots, name, profile);
 	UnBotSquadConfig.botRegistry = UnBotBotRegistry;
 	UnBotRememberKnownBot(name);
 	if (profile.accountAlt and UnBotAccountAlts and UnBotAccountAlts.ProtectProfile) then
@@ -35503,6 +35548,7 @@ UnBotSpecSummonLoader:SetScript("OnEvent", function(self, event, arg1)
 			..", всего "..tostring(UnBotRegistrySeedImportStatus.total)..".|r"
 		);
 	end
+	UnBotRegistryClassIndex.Get(UnBotBotRegistry.bots);
 	if (UnBotPublicRegistry) then UnBotPublicRegistry.Report(); end
 	UnBotSpecSummonCreateButton();
 	UnBotSquadBuilderCreate();
