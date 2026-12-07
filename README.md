@@ -54,7 +54,7 @@
 | ArkInventory | 3.02.46-Compat.4 | Просмотр сумок, связки ключей, банков, экипировки и почты персонажа и его альтов из любого места. | [ZIP](downloads/ArkInventory-3.02.46-Compat.4.zip) |
 | CompactRaidFrame | 1.2.3 | Рейдовые рамки Blizzard из более поздних версий игры, перенесённые в WotLK. | [ZIP](downloads/CompactRaidFrame-1.2.3.zip) |
 | DialogUI | 1.0.8 | Меняет оформление окна заданий; версия для WotLK 3.3.5a. | [ZIP](downloads/DialogUI-1.0.8.zip) |
-| Molinari | 30300.6-Ark.3 | Распыление, измельчение и просеивание по Alt + ЛКМ. Подсветка подходящих предметов в сумках ElvUI, поддержка ArkInventory. | [ZIP](downloads/Molinari-30300.6-Ark.3.zip) |
+| Molinari | 30300.6-Ark.4 | Распыление, измельчение и просеивание по Alt + ЛКМ. Подсветка подходящих предметов в сумках ArkInventory и ElvUI. | [ZIP](downloads/Molinari-30300.6-Ark.4.zip) |
 | Routes | v1.2.8a-Compat.1 | Показывает маршруты на карте мира и миникарте. | [ZIP](downloads/Routes-v1.2.8a-Compat.1.zip) |
 | TradeskillInfo | 1.6.1-WotLK.1 | Справочник профессий и рецептов. | [ZIP](downloads/TradeskillInfo-1.6.1-WotLK.1.zip) |
 | TradeskillInfoUI | 1.6.1-WotLK.1 | Окно справочника TradeskillInfo. | [ZIP](downloads/TradeskillInfoUI-1.6.1-WotLK.1.zip) |
