@@ -202,14 +202,14 @@
   },
   {
     "name": "Molinari",
-    "version": "30300.6-Ark.2",
+    "version": "30300.6-Ark.3",
     "author": "p3lim",
-    "description": "Распыление, измельчение и просеивание по Alt + щелчок мыши. Поддерживает ArkInventory.",
+    "description": "Распыление, измельчение и просеивание по Alt + ЛКМ. Подсветка подходящих предметов в сумках ElvUI, поддержка ArkInventory.",
     "dependencies": "",
-    "optional": "ArkInventory",
+    "optional": "ArkInventory, ElvUI",
     "kind": "modified",
-    "archive": "downloads/Molinari-30300.6-Ark.2.zip",
-    "sha256": "7130dfea29503c6c9d2c187c67ad120c0934f8e13c53022cb8464b84aa2a8307"
+    "archive": "downloads/Molinari-30300.6-Ark.3.zip",
+    "sha256": "059d948e73254058ff71796c3f2be4cfe4c64b22fb7a77f9a0bb58f48493a4e3"
   },
   {
     "name": "Routes",

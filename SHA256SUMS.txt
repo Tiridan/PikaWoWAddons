@@ -16,7 +16,7 @@ c9a19bafe8e6c4bb1878ef302b86e9f3e9666bb56f4e5ea91ac456c93d364911  downloads/Fish
 d94cf488a1e9bb443e1918619fcb731f147e125c0f3ad77aa3c68e8e23186c23  downloads/ArkInventory-3.02.46-Compat.4.zip
 302bd4bd56ce9bed738afbffbb682e123ba2dfd35f5ef2ce07e4257848c5cfca  downloads/CompactRaidFrame-1.2.3.zip
 1b41865e152c5755cccd5507a9fbbb264b6dd9055dcda1b20b554380cefdbd78  downloads/DialogUI-1.0.8.zip
-7130dfea29503c6c9d2c187c67ad120c0934f8e13c53022cb8464b84aa2a8307  downloads/Molinari-30300.6-Ark.2.zip
+059d948e73254058ff71796c3f2be4cfe4c64b22fb7a77f9a0bb58f48493a4e3  downloads/Molinari-30300.6-Ark.3.zip
 d1da33c11c24ce2372569be9b23b9796580cd7881995b54a2c50ac6f156c222a  downloads/Routes-v1.2.8a-Compat.1.zip
 407a11fc6a98493a79f8b412cebcdde542c68e16a64d715946a064f961699695  downloads/TradeskillInfo-1.6.1-WotLK.1.zip
 e4a330fb912d18d2803514d66b9e4de51494756061a61b6ea9b227325f2d28f9  downloads/TradeskillInfoUI-1.6.1-WotLK.1.zip
